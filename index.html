@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synonyms & Antonyms - @truonggcong</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #0f172a; /* Navy đậm */
+            color: #f8fafc;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- MODAL NHẬP THÔNG TIN --- */
+        #info-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            padding: 40px;
+            border: 3px solid #fde047;
+            box-shadow: 10px 10px 0px #fde047;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .modal-content h2 { color: #fde047; text-transform: uppercase; margin-top: 0; }
+        .modal-content input {
+            width: 100%; padding: 12px; margin: 10px 0;
+            background: #0f172a; border: 2px solid #38bdf8;
+            color: #fff; border-radius: 8px; font-family: inherit;
+        }
+
+        /* --- ĐỒNG HỒ & NHẠC --- */
+        #timer-box {
+            position: fixed; top: 20px; left: 20px;
+            background: #334155; border: 2px solid #fde047;
+            color: #fde047; padding: 10px 20px;
+            font-weight: bold; font-size: 18px; z-index: 100; border-radius: 8px;
+        }
+
+        #music-player {
+            position: fixed; bottom: 20px; right: 20px;
+            border: 2px solid #38bdf8; border-radius: 8px;
+            z-index: 100; display: none; background: #fff; height: 80px; overflow: hidden;
+        }
+
+        /* --- KHUNG CHÍNH --- */
+        .container {
+            background-color: #1e293b;
+            max-width: 800px; width: 90%;
+            border: 3px solid #38bdf8;
+            box-shadow: 10px 10px 0px #38bdf8;
+            border-radius: 12px; padding: 30px;
+            display: none; margin: 50px 0;
+        }
+
+        .header h1 { color: #fde047; text-align: center; margin: 0; font-size: 26px; }
+        .header p { text-align: center; color: #38bdf8; font-weight: bold; margin-bottom: 20px; }
+
+        .section-title {
+            background: #334155; padding: 10px; border-radius: 6px;
+            color: #fde047; font-weight: bold; margin-bottom: 15px; text-align: center;
+        }
+
+        .question-box {
+            font-size: 20px; line-height: 1.6; font-weight: 600;
+            background: #334155; padding: 20px; border-left: 5px solid #fde047;
+            border-radius: 8px; margin-bottom: 25px;
+        }
+
+        .underlined { text-decoration: underline; color: #fde047; font-weight: bold; }
+
+        /* --- NÚT BẤM ĐÁP ÁN --- */
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+
+        .option-btn {
+            padding: 15px; font-size: 17px; background: #0f172a;
+            color: #fff; border: 2px solid #475569; border-radius: 8px;
+            cursor: pointer; text-align: left; transition: 0.2s; font-family: inherit;
+        }
+        .option-btn:hover:not(:disabled) { border-color: #fde047; background: #1e293b; }
+        .correct-choice { background-color: #22c55e !important; border-color: #22c55e !important; }
+        .incorrect-choice { background-color: #ef4444 !important; border-color: #ef4444 !important; }
+
+        .feedback {
+            display: none; margin-top: 20px; padding: 15px;
+            border-radius: 8px; background: #334155; border: 1px solid #fde047;
+            line-height: 1.5; font-size: 17px;
+        }
+
+        #next-btn {
+            width: 100%; padding: 15px; margin-top: 20px;
+            background: #fde047; color: #0f172a; font-weight: bold;
+            border: none; border-radius: 8px; cursor: pointer; display: none; font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="timer-box">Time: 00:00</div>
+    <div id="music-player"><iframe id="yt-iframe" width="250" height="80" src="" frameborder="0" allow="autoplay"></iframe></div>
+
+    <div id="info-modal">
+        <div class="modal-content">
+            <h2>VOCABULARY QUIZ 👋</h2>
+            <p>Chào mừng em đến với bài tập của <b>@truonggcong</b></p>
+            <input type="text" id="student-name" placeholder="Họ và Tên của em..." autocomplete="off">
+            <input type="text" id="student-class" placeholder="Lớp (Ví dụ: 11A8)" autocomplete="off">
+            <button onclick="startQuiz()" style="width:100%; padding:15px; background:#fde047; color:#0f172a; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">BẮT ĐẦU LÀM BÀI</button>
+        </div>
+    </div>
+
+    <div class="container" id="main-container">
+        <div class="header">
+            <h1>REVISION FOR FINAL EXAM</h1>
+            <p id="display-info"></p>
+        </div>
+        
+        <div id="quiz-area">
+            <div id="section-label" class="section-title">CLOSEST IN MEANING (ĐỒNG NGHĨA)</div>
+            <div id="progress-text" style="color:#38bdf8; margin-bottom:10px; font-weight:bold;">Question 1 / 26</div>
+            <div class="question-box" id="question-text"></div>
+            <div class="options-grid" id="options-container"></div>
+            <div class="feedback" id="feedback-box"></div>
+            <button id="next-btn" onclick="loadNext()">CÂU TIẾP THEO 🚀</button>
+        </div>
+
+        <div id="finish-area" style="display:none; text-align:center;">
+            <h2 style="color: #fde047; font-size: 32px;">🎉 HOÀN THÀNH! 🎉</h2>
+            <p style="font-size: 18px;">Dữ liệu đã được gửi về cho cô Trường.</p>
+            <p id="total-time-display" style="font-weight: bold; color: #38bdf8; font-size: 20px;"></p>
+            <button onclick="location.reload()" style="background:#38bdf8; color:#0f172a; padding:15px 30px; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">LÀM LẠI</button>
+        </div>
+    </div>
+
+<script>
+    const scriptURL = 'DÁN_LINK_WEB_APP_CỦA_BÀ_VÀO_ĐÂY';
+    let studentData = { name: "", className: "", startTime: "", endTime: "" };
+    let startTimeObj, timerInterval, currentIdx = 0;
+
+    const questions = [
+        // --- SECTION V: CLOSEST IN MEANING ---
+        { q: "1. The <span class='underlined'>entrepreneur</span> takes risks in the hope of making a profit.", opts: ["businessman", "purchaser", "agent", "jobber"], ans: 0, ex: "entrepreneur = businessman: doanh nhân.", type: "closest" },
+        { q: "2. She is not only an <span class='underlined'>inspiring</span> teacher but also a gifted scientist.", opts: ["exciting", "encouraging", "thrilling", "dull"], ans: 1, ex: "inspiring = encouraging: truyền cảm hứng, khuyến khích.", type: "closest" },
+        { q: "3. <span class='underlined'>Sociability</span> is a great asset to a salesman.", opts: ["Modesty", "Open-mindedness", "Empathy", "Friendliness"], ans: 3, ex: "sociability = friendliness: sự hòa đồng, thân thiện.", type: "closest" },
+        { q: "4. The lack of progress makes the child <span class='underlined'>depressed</span> and frustrated.", opts: ["angry", "unsatisfactory", "sad", "inept"], ans: 2, ex: "depressed = sad: buồn bã, thất vọng.", type: "closest" },
+        { q: "5. Despite high anticipation, the exhibition <span class='underlined'>has fallen short of expectations</span>.", opts: ["illustrious", "amazing", "disappointing", "amusing"], ans: 2, ex: "fall short of expectations: không như mong đợi (gây thất vọng).", type: "closest" },
+        { q: "6. She proudly embraces her identity as a person <span class='underlined'>of mixed race</span>.", opts: ["multiracial", "original", "native", "indigenous"], ans: 0, ex: "of mixed race = multiracial: đa chủng tộc, lai.", type: "closest" },
+        { q: "7. The abandoned factory was <span class='underlined'>a blot on the landscape</span>.", opts: ["appropriate", "incongruous", "suitable", "satisfactory"], ans: 1, ex: "a blot on the landscape = incongruous: thứ làm xấu cảnh quan (không phù hợp/chướng mắt).", type: "closest" },
+        { q: "8. The <span class='underlined'>big-ticket</span> items on their shopping list included a new car.", opts: ["plain", "simple", "meagre", "expensive"], ans: 3, ex: "big-ticket = expensive: đắt đỏ.", type: "closest" },
+        { q: "9. The factory has <span class='underlined'>attained</span> the desired productivity.", opts: ["accomplished", "exploited", "completed", "transformed"], ans: 0, ex: "attained = accomplished: đạt được.", type: "closest" },
+        { q: "10. The stadium is <span class='underlined'>adjacent to</span> the city hall.", opts: ["far from", "opposite to", "next to", "behind"], ans: 2, ex: "adjacent to = next to: kế bên.", type: "closest" },
+        { q: "11. The graduation ceremony will <span class='underlined'>commence</span> at 8:00 AM.", opts: ["terminate", "begin", "depart", "purchase"], ans: 1, ex: "commence = begin: bắt đầu.", type: "closest" },
+        { q: "12. Escape the <span class='underlined'>hustle and bustle</span> of the city.", opts: ["quiet and peace", "air and noise pollution", "busy and noisy activity", "overpopulation"], ans: 2, ex: "hustle and bustle: sự hối hả và nhộn nhịp.", type: "closest" },
+        { q: "13. She is a <span class='underlined'>determined</span> student who never gives up.", opts: ["arrogant", "stubborn", "hesitant", "resolute"], ans: 3, ex: "determined = resolute: quyết tâm, kiên định.", type: "closest" },
+        { q: "14. The wax figure was so <span class='underlined'>lifelike</span> that many tried to talk to it.", opts: ["realistic", "extraordinary", "feminine", "restricted"], ans: 0, ex: "lifelike = realistic: giống như thật.", type: "closest" },
+        { q: "15. My grandfather is truly an <span class='underlined'>avid</span> collector of Beatles memorabilia.", opts: ["quite ambitious", "very enthusiastic", "too pessimistic", "extremely modest"], ans: 1, ex: "avid = very enthusiastic: khao khát, nhiệt tình.", type: "closest" },
+        { q: "16. Her artwork stood out for its striking <span class='underlined'>originality</span>.", opts: ["harmony", "priority", "creativity", "performance"], ans: 2, ex: "originality = creativity: sự độc đáo, sáng tạo.", type: "closest" },
+        { q: "17. Jane reminded me to <span class='underlined'>arrive at the interview on time</span>.", opts: ["be sensitive", "think carefully", "be punctual", "leave soon"], ans: 2, ex: "on time = punctual: đúng giờ.", type: "closest" },
+
+        // --- SECTION VI: OPPOSITE IN MEANING ---
+        { q: "1. She's <span class='underlined'>stubborn</span> and selfish, but undeniably clever.", opts: ["obedient", "reserved", "conceited", "boastful"], ans: 0, ex: "Trái nghĩa với stubborn (bướng bỉnh) là obedient (ngoan ngoãn, nghe lời).", type: "opposite" },
+        { q: "2. With the <span class='underlined'>establishment</span> of major new markets, the economy is thriving.", opts: ["demolition", "disclosure", "disintegration", "degradation"], ans: 0, ex: "Trái nghĩa với establishment (sự thành lập) là demolition (sự phá bỏ).", type: "opposite" },
+        { q: "3. She is a <span class='underlined'>serious</span> cyclist who rides 200 miles each week.", opts: ["cheerful", "uncommitted", "unimpressed", "light-headed"], ans: 1, ex: "Trái nghĩa với serious (nghiêm túc/tâm huyết) là uncommitted (không cam kết/hời hợt).", type: "opposite" },
+        { q: "4. The courses are designed to allow maximum <span class='underlined'>flexibility</span>.", opts: ["workability", "rigidity", "solidity", "impracticality"], ans: 1, ex: "Trái nghĩa với flexibility (sự linh hoạt) là rigidity (sự cứng nhắc).", type: "opposite" },
+        { q: "5. The art supply store offers a wide selection of <span class='underlined'>off-the-shelf</span> canvases.", opts: ["regular", "customized", "standard", "usual"], ans: 1, ex: "Trái nghĩa với off-the-shelf (có sẵn trên kệ) là customized (được làm theo yêu cầu riêng).", type: "opposite" },
+        { q: "6. The <span class='underlined'>con artist</span> promised great returns on their investment.", opts: ["real estate agent", "young artist", "an honest person", "travel agent"], ans: 2, ex: "Trái nghĩa với con artist (kẻ lừa đảo) là an honest person (người trung thực).", type: "opposite" },
+        { q: "7. The movie tells an <span class='underlined'>extraordinary</span> story about a city with no noise.", opts: ["unpleasant", "abnormal", "usual", "cost-effective"], ans: 2, ex: "Trái nghĩa với extraordinary (phi thường, lạ kỳ) là usual (bình thường).", type: "opposite" },
+        { q: "8. Help <span class='underlined'>pave the way for</span> academic freedom.", opts: ["develop", "prevent", "initiate", "lighten"], ans: 1, ex: "Trái nghĩa với pave the way for (mở đường cho) là prevent (ngăn cản).", type: "opposite" },
+        { q: "9. They proudly declared themselves part of a new <span class='underlined'>autonomous</span> province.", opts: ["dependent", "populous", "wealthy", "remote"], ans: 0, ex: "Trái nghĩa với autonomous (tự trị, độc lập) là dependent (phụ thuộc).", type: "opposite" }
+    ];
+
+    function startQuiz() {
+        const n = document.getElementById('student-name').value.trim();
+        const c = document.getElementById('student-class').value.trim();
+        if(!n || !c) return alert("Nhập tên với lớp đi bé ơi!");
+        studentData.name = n; studentData.className = c;
+        studentData.startTime = new Date().toLocaleString('vi-VN');
+        startTimeObj = new Date();
+        document.getElementById('info-modal').style.display = 'none';
+        document.getElementById('main-container').style.display = 'block';
+        document.getElementById('display-info').innerText = `Học sinh: ${n} | Lớp: ${c}`;
+        document.getElementById('music-player').style.display = 'block';
+        document.getElementById('yt-iframe').src = "https://www.youtube.com/embed/yG3vV9C0vYk?autoplay=1";
+        startTimer(); loadQuestion();
+    }
+
+    function startTimer() { timerInterval = setInterval(() => { const diff = Math.floor((new Date() - startTimeObj) / 1000); const m = Math.floor(diff / 60).toString().padStart(2, '0'); const s = (diff % 60).toString().padStart(2, '0'); document.getElementById('timer-box').innerText = `Time: ${m}:${s}`; }, 1000); }
+
+    function loadQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById('feedback-box').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('section-label').innerText = q.type === "closest" ? "CLOSEST IN MEANING (ĐỒNG NGHĨA)" : "OPPOSITE IN MEANING (TRÁI NGHĨA)";
+        document.getElementById('progress-text').innerText = `Question ${currentIdx + 1} / ${questions.length}`;
+        document.getElementById('question-text').innerHTML = q.q;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = "";
+        const letters = ["A", "B", "C", "D"];
+        q.opts.forEach((opt, i) => {
+            const b = document.createElement('button'); b.className = 'option-btn';
+            b.innerHTML = `<b style='color:#fde047'>${letters[i]}.</b> ${opt}`;
+            b.onclick = () => check(i, b); container.appendChild(b);
+        });
+    }
+
+    function check(idx, btn) {
+        const correct = questions[currentIdx].ans;
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(b => b.disabled = true);
+        const fb = document.getElementById('feedback-box'); fb.style.display = 'block';
+
+        if(idx === correct) {
+            btn.classList.add('correct-choice');
+            fb.innerHTML = `<b style='color:#22c55e'>✅ CHUẨN XÁC!</b><br>${questions[currentIdx].ex}`;
+        } else {
+            btn.classList.add('incorrect-choice');
+            btns[correct].classList.add('correct-choice');
+            fb.innerHTML = `<b style='color:#ef4444'>❌ SAI RỒI BÉ ƠI!</b><br>${questions[currentIdx].ex}`;
+        }
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function loadNext() { currentIdx++; if(currentIdx < questions.length) loadQuestion(); else finish(); }
+
+    function finish() {
+        clearInterval(timerInterval); studentData.endTime = new Date().toLocaleString('vi-VN');
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('finish-area').style.display = 'block';
+        document.getElementById('total-time-display').innerText = `Tổng thời gian: ${document.getElementById('timer-box').innerText.replace("Time: ","")}`;
+        document.getElementById('music-player').style.display = 'none';
+        if(scriptURL && scriptURL !== 'DÁN_LINK_WEB_APP_CỦA_BÀ_VÀO_ĐÂY') fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(studentData) });
+    }
+</script>
+</body>
+</html>
